@@ -10,6 +10,8 @@ A lightweight, single-scene platformer game built with vanilla JavaScript and HT
 - 📦 Single scene with multiple platforms
 - 🚀 Lightweight and optimized for Chrome browser
 - 🎨 Clean, modern UI design
+- 🔊 Calming background music and sound effects
+- 🎵 Procedurally generated audio (no external files needed)
 
 ## How to Play
 
@@ -25,9 +27,11 @@ A lightweight, single-scene platformer game built with vanilla JavaScript and HT
 
 - Pure vanilla JavaScript (no frameworks or libraries)
 - HTML5 Canvas for rendering
+- Web Audio API for procedurally generated sounds and music
 - Responsive design with modern CSS
 - Optimized game loop using requestAnimationFrame
 - Minimal memory footprint for smooth performance
+- No external audio files - all sounds generated in real-time
 
 ## Installation
 

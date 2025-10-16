@@ -1,6 +1,7 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const audioHint = document.querySelector('.audio-hint');
 
 canvas.width = 800;
 canvas.height = 450;
@@ -9,6 +10,9 @@ const GRAVITY = 0.6;
 const JUMP_FORCE = -12;
 const MOVE_SPEED = 5;
 const TOTAL_STARS = 10;
+
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+let bgMusicPlaying = false;
 
 const player = {
     x: 50,
@@ -39,6 +43,100 @@ const keys = {
     right: false,
     up: false
 };
+
+function playStarCollectSound() {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+    oscillator.frequency.exponentialRampToValueAtTime(1600, audioContext.currentTime + 0.2);
+    
+    oscillator.type = 'sine';
+    
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.3);
+}
+
+function playWinSound() {
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+        oscillator.type = 'sine';
+        
+        const startTime = audioContext.currentTime + index * 0.15;
+        gainNode.gain.setValueAtTime(0, startTime);
+        gainNode.gain.linearRampToValueAtTime(0.2, startTime + 0.05);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.4);
+    });
+}
+
+function startBackgroundMusic() {
+    if (bgMusicPlaying) return;
+    bgMusicPlaying = true;
+    
+    if (audioHint) {
+        audioHint.style.display = 'none';
+    }
+    
+    const melodyNotes = [
+        { freq: 523.25, duration: 0.4 },
+        { freq: 587.33, duration: 0.4 },
+        { freq: 659.25, duration: 0.4 },
+        { freq: 783.99, duration: 0.4 },
+        { freq: 659.25, duration: 0.4 },
+        { freq: 587.33, duration: 0.4 },
+        { freq: 523.25, duration: 0.8 }
+    ];
+    
+    function playMelody() {
+        if (!bgMusicPlaying) return;
+        
+        let currentTime = audioContext.currentTime;
+        
+        melodyNotes.forEach(note => {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(note.freq, currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.08, currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0.05, currentTime + note.duration * 0.7);
+            gainNode.gain.linearRampToValueAtTime(0.01, currentTime + note.duration);
+            
+            oscillator.start(currentTime);
+            oscillator.stop(currentTime + note.duration);
+            
+            currentTime += note.duration;
+        });
+        
+        setTimeout(() => {
+            playMelody();
+        }, melodyNotes.reduce((sum, note) => sum + note.duration, 0) * 1000 + 1000);
+    }
+    
+    playMelody();
+}
 
 function initStars() {
     const starPositions = [
@@ -188,9 +286,11 @@ function checkStarCollision() {
                 star.collected = true;
                 score++;
                 scoreElement.textContent = score;
+                playStarCollectSound();
                 
                 if (score >= TOTAL_STARS) {
                     gameWon = true;
+                    playWinSound();
                 }
             }
         }
@@ -218,6 +318,10 @@ function gameLoop() {
 }
 
 document.addEventListener('keydown', (e) => {
+    if (!bgMusicPlaying) {
+        startBackgroundMusic();
+    }
+    
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
         keys.left = true;
     }

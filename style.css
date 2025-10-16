@@ -64,6 +64,16 @@ h1 {
     font-size: 0.9rem;
 }
 
+.controls p {
+    margin: 5px 0;
+}
+
+.audio-hint {
+    color: #667eea;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
 @media (max-width: 600px) {
     h1 {
         font-size: 1.5rem;
